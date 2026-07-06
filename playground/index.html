@@ -1,0 +1,181 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Playground — spatial SQL in your browser</title><meta name="description" content="Run real spatial SQL on a GeoParquet file, right here in the browser, powered by DuckDB-WASM. No server, no install."><meta property="og:title" content="Playground — spatial SQL in your browser"><meta property="og:description" content="Run real spatial SQL on a GeoParquet file, right here in the browser, powered by DuckDB-WASM. No server, no install."><meta property="og:type" content="website"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="canonical" href="https://sai-rahul-ksn.github.io/playground/"><link rel="stylesheet" href="/_astro/Base.DSvc2U7q.css"><style>.examples[data-astro-cid-rxmzdjr4]{flex-wrap:wrap;gap:.5rem;margin-bottom:1rem;display:flex}.examples[data-astro-cid-rxmzdjr4] .btn[data-astro-cid-rxmzdjr4]{padding:.35rem .7rem;font-size:.75rem}#sql[data-astro-cid-rxmzdjr4]{background:var(--bg-panel);width:100%;color:var(--text);border:1px solid var(--line-strong);font-family:var(--font-mono);resize:vertical;border-radius:8px;padding:.9rem 1rem;font-size:.86rem;line-height:1.55}#sql[data-astro-cid-rxmzdjr4]:focus{border-color:var(--accent);outline:none}#results[data-astro-cid-rxmzdjr4] table[data-astro-cid-rxmzdjr4]{border-collapse:collapse;width:100%;font-size:.86rem}#results[data-astro-cid-rxmzdjr4] th[data-astro-cid-rxmzdjr4]{font-family:var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent);text-align:left;border-bottom:1px solid var(--line-strong);padding:.5rem .8rem;font-size:.72rem}#results[data-astro-cid-rxmzdjr4] td[data-astro-cid-rxmzdjr4]{border-bottom:1px solid var(--line);color:var(--muted);font-variant-numeric:tabular-nums;padding:.45rem .8rem}#results[data-astro-cid-rxmzdjr4] tr[data-astro-cid-rxmzdjr4] td[data-astro-cid-rxmzdjr4]:first-child{color:var(--text)}#results[data-astro-cid-rxmzdjr4] .error[data-astro-cid-rxmzdjr4]{color:var(--pin);font-family:var(--font-mono);white-space:pre-wrap;font-size:.85rem}
+</style></head><body><header class="site"><div class="wrap"><a href="/" class="brand" aria-label="Sai Rahul Kodipally — home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2C7.9 2 4.5 5.4 4.5 9.5c0 5.3 6.2 11.6 6.9 12.3a.85.85 0 0 0 1.2 0c.7-.7 6.9-7 6.9-12.3C19.5 5.4 16.1 2 12 2Z" stroke="var(--accent)" stroke-width="1.6"></path><circle cx="12" cy="9.5" r="3" fill="var(--accent)"></circle></svg><span>Sai Rahul Kodipally</span></a><nav class="main" aria-label="Main"><a href="/projects/">Projects</a><a href="/writing/">Writing</a><a href="/playground/" aria-current="page" class="hide-sm">Playground</a><a href="/about/" class="hide-sm">About</a><a href="/contact/" class="btn">Contact</a></nav></div></header><main><div class="wrap page-head" data-astro-cid-rxmzdjr4><p class="kicker" data-astro-cid-rxmzdjr4>Live demo</p><h1 data-astro-cid-rxmzdjr4>Spatial SQL, in your browser</h1><p class="lede" data-astro-cid-rxmzdjr4>This page loads <strong data-astro-cid-rxmzdjr4>DuckDB-WASM</strong> — a full analytical database compiled to WebAssembly — plus its spatial extension, and queries a real <strong data-astro-cid-rxmzdjr4>GeoParquet</strong> file of 84 world cities. No server involved: the entire engine runs in this tab. It's the same architecture my <a href="/projects/geolake/" data-astro-cid-rxmzdjr4>geolake</a> and <a href="/projects/parqcheck/" data-astro-cid-rxmzdjr4>parqcheck</a> projects are built on.</p></div><div class="wrap" style="max-width: 56rem" data-astro-cid-rxmzdjr4><div id="gate" class="panel" style="text-align:center; padding:2.4rem" data-astro-cid-rxmzdjr4><p style="color:var(--muted)" data-astro-cid-rxmzdjr4>The engine is ~6 MB of WebAssembly, loaded from a CDN only when you ask.</p><button id="load-btn" class="btn primary" data-astro-cid-rxmzdjr4>Load DuckDB &amp; open the console</button></div><div id="console" hidden data-astro-cid-rxmzdjr4><p class="coord" id="status" style="margin-bottom:0.6rem" data-astro-cid-rxmzdjr4>initializing…</p><div class="examples" id="examples" data-astro-cid-rxmzdjr4><button class="btn ex" data-q="nearest" data-astro-cid-rxmzdjr4>Nearest cities to Tallahassee</button><button class="btn ex" data-q="bbox" data-astro-cid-rxmzdjr4>Cities in a bounding box</button><button class="btn ex" data-q="continent" data-astro-cid-rxmzdjr4>Aggregate by continent</button><button class="btn ex" data-q="journey" data-astro-cid-rxmzdjr4>Hyderabad → Tallahassee</button><button class="btn ex" data-q="wkt" data-astro-cid-rxmzdjr4>Inspect geometries (WKT)</button></div><textarea id="sql" spellcheck="false" rows="9" data-astro-cid-rxmzdjr4></textarea><div style="display:flex; gap:0.8rem; align-items:center; margin:0.8rem 0 1.4rem" data-astro-cid-rxmzdjr4><button id="run-btn" class="btn primary" data-astro-cid-rxmzdjr4>Run query</button><span class="coord" id="timing" data-astro-cid-rxmzdjr4></span></div><div id="results" data-astro-cid-rxmzdjr4></div><p style="color:var(--faint); font-size:0.85rem; margin-top:1.6rem" data-astro-cid-rxmzdjr4>Gotcha worth knowing: DuckDB's <code data-astro-cid-rxmzdjr4>ST_Distance_Sphere</code> expects coordinates in <strong data-astro-cid-rxmzdjr4>(lat, lon)</strong> order, while GeoParquet geometry is stored <strong data-astro-cid-rxmzdjr4>(lon, lat)</strong>. Swap them and Tallahassee→Atlanta comes out as 38 km instead of 368 km — with a clean exit code. Axis order is the CRS bug's little sibling, and this demo hit it during development.</p></div></div></main><footer class="site"><div class="wrap"><div><span class="coord">30.4383° N, 84.2807° W — Tallahassee, FL</span><br>© 2026 Sai Rahul Kodipally</div><div class="scalebar" aria-hidden="true"><i></i><i></i><i></i><span style="margin-left:.5rem">EPSG:4326</span></div><div style="display:flex; gap:1.1rem"><a href="https://github.com/Sai-Rahul-KSN">GitHub</a><a href="https://www.linkedin.com/in/SaiRahulKSN">LinkedIn</a><a href="mailto:sk23dg@fsu.edu">Email</a><a href="/resume.pdf">Resume</a></div></div></footer></body></html><script type="module">
+  const EXAMPLES = {
+    nearest: `-- distance functions take (lat, lon) — see the note below the console
+SELECT name, country,
+       round(ST_Distance_Sphere(ST_Point(lat, lon), ST_Point(30.4383, -84.2807)) / 1000) AS km
+FROM cities
+WHERE name != 'Tallahassee'
+ORDER BY km ASC
+LIMIT 10;`,
+    bbox: `-- geometry predicates use the geom column, stored (lon, lat)
+SELECT name, country, population
+FROM cities
+WHERE ST_Within(geom, ST_MakeEnvelope(-130, 20, -60, 55))
+ORDER BY population DESC;`,
+    continent: `SELECT continent,
+       count(*) AS cities,
+       round(sum(population) / 1e6, 1) AS total_pop_millions
+FROM cities
+GROUP BY continent
+ORDER BY total_pop_millions DESC;`,
+    journey: `-- the move that started all of this
+SELECT round(
+  ST_Distance_Sphere(
+    ST_Point(17.3850, 78.4867),   -- Hyderabad
+    ST_Point(30.4383, -84.2807)   -- Tallahassee
+  ) / 1000
+) AS journey_km;`,
+    wkt: `SELECT name, ST_AsText(geom) AS wkt
+FROM cities
+LIMIT 6;`,
+  };
+
+  const FALLBACK_EXAMPLES = {
+    nearest: `-- spatial extension unavailable; falling back to a haversine macro
+SELECT name, country,
+       round(haversine(lat, lon, 30.4383, -84.2807)) AS km
+FROM cities
+WHERE name != 'Tallahassee'
+ORDER BY km ASC
+LIMIT 10;`,
+    bbox: `SELECT name, country, population
+FROM cities
+WHERE lon BETWEEN -130 AND -60 AND lat BETWEEN 20 AND 55
+ORDER BY population DESC;`,
+    continent: `SELECT continent,
+       count(*) AS cities,
+       round(sum(population) / 1e6, 1) AS total_pop_millions
+FROM cities
+GROUP BY continent
+ORDER BY total_pop_millions DESC;`,
+    journey: `SELECT round(haversine(17.3850, 78.4867, 30.4383, -84.2807)) AS journey_km;`,
+    wkt: `SELECT name, lon, lat FROM cities LIMIT 6;`,
+  };
+
+  const $ = (id) => document.getElementById(id);
+  let conn = null;
+  let spatial = false;
+
+  function setStatus(text) {
+    $('status').textContent = text;
+  }
+
+  function fmtCell(v) {
+    if (v === null || v === undefined) return 'NULL';
+    if (typeof v === 'bigint') return v.toLocaleString();
+    if (typeof v === 'number') return Number.isInteger(v) ? v.toLocaleString() : v.toFixed(4);
+    return String(v);
+  }
+
+  function renderTable(table) {
+    const cols = table.schema.fields.map((f) => f.name);
+    const rows = table.toArray();
+    const el = $('results');
+    if (rows.length === 0) {
+      el.innerHTML = '<p class="coord">0 rows</p>';
+      return;
+    }
+    const thead = `<tr>${cols.map((c) => `<th>${c}</th>`).join('')}</tr>`;
+    const tbody = rows
+      .slice(0, 200)
+      .map((r) => {
+        const o = r.toJSON();
+        return `<tr>${cols.map((c) => `<td>${fmtCell(o[c])}</td>`).join('')}</tr>`;
+      })
+      .join('');
+    el.innerHTML = `<table>${thead}${tbody}</table>`;
+  }
+
+  async function runQuery() {
+    if (!conn) return;
+    const sql = $('sql').value;
+    $('timing').textContent = 'running…';
+    $('results').innerHTML = '';
+    const t0 = performance.now();
+    try {
+      const result = await conn.query(sql);
+      const ms = performance.now() - t0;
+      $('timing').textContent = `${result.numRows} rows · ${ms.toFixed(1)} ms`;
+      renderTable(result);
+    } catch (e) {
+      $('timing').textContent = 'error';
+      $('results').innerHTML = `<p class="error">${e.message ?? e}</p>`;
+    }
+  }
+
+  async function init() {
+    $('load-btn').disabled = true;
+    $('load-btn').textContent = 'Loading engine…';
+    try {
+      const duckdb = await import(
+        'https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.29.0/+esm'
+      );
+      const bundles = duckdb.getJsDelivrBundles();
+      const bundle = await duckdb.selectBundle(bundles);
+      const workerUrl = URL.createObjectURL(
+        new Blob([`importScripts("${bundle.mainWorker}");`], { type: 'text/javascript' })
+      );
+      const worker = new Worker(workerUrl);
+      const db = new duckdb.AsyncDuckDB(new duckdb.VoidLogger(), worker);
+      await db.instantiate(bundle.mainModule, bundle.pthreadWorker);
+      URL.revokeObjectURL(workerUrl);
+
+      $('gate').hidden = true;
+      $('console').hidden = false;
+      setStatus('engine ready · fetching cities.parquet…');
+
+      const buf = new Uint8Array(await (await fetch('/data/cities.parquet')).arrayBuffer());
+      await db.registerFileBuffer('cities.parquet', buf);
+
+      conn = await db.connect();
+
+      try {
+        await conn.query('INSTALL spatial; LOAD spatial;');
+        spatial = true;
+      } catch {
+        spatial = false;
+        await conn.query(`CREATE MACRO haversine(lat1, lon1, lat2, lon2) AS
+          2 * 6371 * asin(sqrt(
+            pow(sin(radians(lat2 - lat1) / 2), 2) +
+            cos(radians(lat1)) * cos(radians(lat2)) *
+            pow(sin(radians(lon2 - lon1) / 2), 2)
+          ));`);
+      }
+
+      await conn.query(
+        `CREATE OR REPLACE VIEW cities AS SELECT * FROM parquet_scan('cities.parquet');`
+      );
+
+      setStatus(
+        spatial
+          ? 'duckdb-wasm · spatial extension loaded · 84 cities registered from GeoParquet'
+          : 'duckdb-wasm ready · spatial extension unavailable here, using haversine fallback'
+      );
+
+      const ex = spatial ? EXAMPLES : FALLBACK_EXAMPLES;
+      $('sql').value = ex.nearest;
+      document.querySelectorAll('.ex').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          $('sql').value = ex[btn.dataset.q];
+          runQuery();
+        });
+      });
+      $('run-btn').addEventListener('click', runQuery);
+      $('sql').addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') runQuery();
+      });
+
+      runQuery();
+    } catch (e) {
+      $('load-btn').disabled = false;
+      $('load-btn').textContent = 'Load DuckDB & open the console';
+      $('gate').insertAdjacentHTML(
+        'beforeend',
+        `<p style="color:var(--pin); font-family:var(--font-mono); font-size:0.85rem">failed to load: ${e.message ?? e}</p>`
+      );
+    }
+  }
+
+  $('load-btn').addEventListener('click', init);
+</script>

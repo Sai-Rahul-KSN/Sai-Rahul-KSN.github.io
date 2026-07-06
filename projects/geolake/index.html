@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>geolake — Sai Rahul Kodipally</title><meta name="description" content="Turn any GIS file into a SQL-queryable GeoParquet table — using nothing but DuckDB."><meta property="og:title" content="geolake — Sai Rahul Kodipally"><meta property="og:description" content="Turn any GIS file into a SQL-queryable GeoParquet table — using nothing but DuckDB."><meta property="og:type" content="website"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="canonical" href="https://sai-rahul-ksn.github.io/projects/geolake/"><link rel="stylesheet" href="/_astro/Base.DSvc2U7q.css"><style>.stack-row[data-astro-cid-yq2gsstb]{max-width:var(--max-w-prose);flex-wrap:wrap;align-items:center;gap:.4rem;margin-top:.6rem;display:flex}
+</style></head><body><header class="site"><div class="wrap"><a href="/" class="brand" aria-label="Sai Rahul Kodipally — home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2C7.9 2 4.5 5.4 4.5 9.5c0 5.3 6.2 11.6 6.9 12.3a.85.85 0 0 0 1.2 0c.7-.7 6.9-7 6.9-12.3C19.5 5.4 16.1 2 12 2Z" stroke="var(--accent)" stroke-width="1.6"></path><circle cx="12" cy="9.5" r="3" fill="var(--accent)"></circle></svg><span>Sai Rahul Kodipally</span></a><nav class="main" aria-label="Main"><a href="/projects/" aria-current="page">Projects</a><a href="/writing/">Writing</a><a href="/playground/" class="hide-sm">Playground</a><a href="/about/" class="hide-sm">About</a><a href="/contact/" class="btn">Contact</a></nav></div></header><main><article class="wrap" data-astro-cid-yq2gsstb><div class="page-head" data-astro-cid-yq2gsstb><p class="kicker" data-astro-cid-yq2gsstb>Open source</p><h1 data-astro-cid-yq2gsstb>geolake</h1><p class="lede" data-astro-cid-yq2gsstb>Turn any GIS file into a SQL-queryable GeoParquet table — using nothing but DuckDB.</p><div class="stack-row" data-astro-cid-yq2gsstb><span class="tag" data-astro-cid-yq2gsstb>Python</span><span class="tag" data-astro-cid-yq2gsstb>DuckDB</span><span class="tag" data-astro-cid-yq2gsstb>GeoParquet</span><span class="tag" data-astro-cid-yq2gsstb>Spatial SQL</span><a href="https://github.com/Sai-Rahul-KSN/geolake" class="btn" style="margin-left:auto" data-astro-cid-yq2gsstb>View on GitHub →</a></div></div><div class="metrics" style="max-width: var(--max-w-prose)" data-astro-cid-yq2gsstb><div data-astro-cid-yq2gsstb><span class="value" data-astro-cid-yq2gsstb>1</span><span class="label" data-astro-cid-yq2gsstb>runtime dependency (DuckDB)</span></div><div data-astro-cid-yq2gsstb><span class="value" data-astro-cid-yq2gsstb>4</span><span class="label" data-astro-cid-yq2gsstb>GIS formats in (SHP, GeoJSON, GPKG, FGB)</span></div><div data-astro-cid-yq2gsstb><span class="value" data-astro-cid-yq2gsstb>2 cmds</span><span class="label" data-astro-cid-yq2gsstb>from GIS file to spatial SQL</span></div></div><div class="prose" data-astro-cid-yq2gsstb><h2 id="the-problem">The problem</h2>
+<p>For years, spatial data lived in its own world: separate tools, separate file formats,
+usually a separate team. Joining it to the rest of the business meant exporting,
+converting, and hoping the coordinate systems matched.</p>
+<p>In early 2026 that excuse went away — Parquet and Iceberg added native geometry types,
+so spatial data can finally sit in the same lakehouse as everything else. But most teams
+are still stuck in file-based GIS workflows, disconnected from the warehouse, because the
+bridge tooling assumes a full GIS stack: GDAL installs, GeoPandas environments, sometimes
+an entire GIS server.</p>
+<h2 id="what-geolake-does">What geolake does</h2>
+<p><code>geolake</code> is the smallest possible bridge. Point it at a shapefile, GeoJSON, GeoPackage,
+or FlatGeobuf and it lands the data as valid <strong>GeoParquet</strong> that you can query — including
+spatial predicates — in plain SQL, right next to the rest of your tables.</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">geolake</span><span style="color:#9ECBFF"> load</span><span style="color:#9ECBFF"> roads.shp</span><span style="color:#9ECBFF"> roads.parquet</span></span>
+<span class="line"><span style="color:#B392F0">geolake</span><span style="color:#9ECBFF"> query</span><span style="color:#9ECBFF"> roads.parquet</span><span style="color:#9ECBFF"> "SELECT name FROM t WHERE ST_Length(geom) > 1000"</span></span></code></pre>
+<p>No GeoPandas. No GDAL install. No GIS server. The only dependency is DuckDB, whose
+spatial extension already knows how to read every major GIS format and write compliant
+GeoParquet.</p>
+<h2 id="design-decisions">Design decisions</h2>
+<ul>
+<li><strong>One dependency, on purpose.</strong> Every dependency dropped is an environment that can’t
+break. DuckDB’s spatial extension covers format reading, CRS handling, and spatial SQL
+in a single install, so everything else was removable.</li>
+<li><strong>GeoParquet as the destination, not an option.</strong> The point is to get spatial data into
+the same columnar world as the rest of the stack — landing anywhere else just recreates
+the silo.</li>
+<li><strong>CLI-first.</strong> <code>load</code> and <code>query</code> compose with shell pipelines and CI the way a library
+import can’t.</li>
+</ul>
+<h2 id="where-it-fits">Where it fits</h2>
+<p><code>geolake</code> is the on-ramp; <a href="/projects/parqcheck/">parqcheck</a> is the guardrail. Load spatial
+data into the lakehouse with one, validate it on every pipeline run with the other.</p>
+</div><p style="margin-top:3rem" data-astro-cid-yq2gsstb><a href="/projects/" class="btn" data-astro-cid-yq2gsstb>← All projects</a></p></article></main><footer class="site"><div class="wrap"><div><span class="coord">30.4383° N, 84.2807° W — Tallahassee, FL</span><br>© 2026 Sai Rahul Kodipally</div><div class="scalebar" aria-hidden="true"><i></i><i></i><i></i><span style="margin-left:.5rem">EPSG:4326</span></div><div style="display:flex; gap:1.1rem"><a href="https://github.com/Sai-Rahul-KSN">GitHub</a><a href="https://www.linkedin.com/in/SaiRahulKSN">LinkedIn</a><a href="mailto:sk23dg@fsu.edu">Email</a><a href="/resume.pdf">Resume</a></div></div></footer></body></html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AI-Ready Data Layer for RAG &amp; LLM — Sai Rahul Kodipally</title><meta name="description" content="Optimized data layers feeding retrieval-augmented generation — vector stores, embeddings, and the pipelines behind them."><meta property="og:title" content="AI-Ready Data Layer for RAG &amp; LLM — Sai Rahul Kodipally"><meta property="og:description" content="Optimized data layers feeding retrieval-augmented generation — vector stores, embeddings, and the pipelines behind them."><meta property="og:type" content="website"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="canonical" href="https://sai-rahul-ksn.github.io/projects/rag-data-layer/"><link rel="stylesheet" href="/_astro/Base.DSvc2U7q.css"><style>.stack-row[data-astro-cid-yq2gsstb]{max-width:var(--max-w-prose);flex-wrap:wrap;align-items:center;gap:.4rem;margin-top:.6rem;display:flex}
+</style></head><body><header class="site"><div class="wrap"><a href="/" class="brand" aria-label="Sai Rahul Kodipally — home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2C7.9 2 4.5 5.4 4.5 9.5c0 5.3 6.2 11.6 6.9 12.3a.85.85 0 0 0 1.2 0c.7-.7 6.9-7 6.9-12.3C19.5 5.4 16.1 2 12 2Z" stroke="var(--accent)" stroke-width="1.6"></path><circle cx="12" cy="9.5" r="3" fill="var(--accent)"></circle></svg><span>Sai Rahul Kodipally</span></a><nav class="main" aria-label="Main"><a href="/projects/" aria-current="page">Projects</a><a href="/writing/">Writing</a><a href="/playground/" class="hide-sm">Playground</a><a href="/about/" class="hide-sm">About</a><a href="/contact/" class="btn">Contact</a></nav></div></header><main><article class="wrap" data-astro-cid-yq2gsstb><div class="page-head" data-astro-cid-yq2gsstb><p class="kicker" data-astro-cid-yq2gsstb>Professional work</p><h1 data-astro-cid-yq2gsstb>AI-Ready Data Layer for RAG &amp; LLM</h1><p class="lede" data-astro-cid-yq2gsstb>Optimized data layers feeding retrieval-augmented generation — vector stores, embeddings, and the pipelines behind them.</p><div class="stack-row" data-astro-cid-yq2gsstb><span class="tag" data-astro-cid-yq2gsstb>Python</span><span class="tag" data-astro-cid-yq2gsstb>Snowflake</span><span class="tag" data-astro-cid-yq2gsstb>AWS Bedrock</span><span class="tag" data-astro-cid-yq2gsstb>LangChain</span><span class="tag" data-astro-cid-yq2gsstb>Vector DBs</span></div></div><div class="metrics" style="max-width: var(--max-w-prose)" data-astro-cid-yq2gsstb><div data-astro-cid-yq2gsstb><span class="value" data-astro-cid-yq2gsstb>+20%</span><span class="label" data-astro-cid-yq2gsstb>retrieval precision</span></div><div data-astro-cid-yq2gsstb><span class="value" data-astro-cid-yq2gsstb>+40%</span><span class="label" data-astro-cid-yq2gsstb>delivery speed</span></div></div><div class="prose" data-astro-cid-yq2gsstb><h2 id="the-problem">The problem</h2>
+<p>RAG systems are only as good as the data layer underneath them. The data science team had
+LLM frameworks and models ready — what was missing was a reliable, queryable, versioned
+data foundation: clean documents, consistent embeddings, and retrieval that returned the
+right context instead of the nearest noise.</p>
+<h2 id="the-build">The build</h2>
+<p>Partnering with data science, I designed the data layer feeding the RAG stack:</p>
+<ul>
+<li><strong>Document pipelines</strong> — ingestion, cleaning, and chunking as governed pipelines in
+Snowflake, not ad-hoc notebook steps. Same rigor as any production ETL: idempotent,
+tested, monitored.</li>
+<li><strong>Embedding management</strong> — versioned embeddings with their source lineage, so a model
+or chunking change never silently mixes old and new vectors in one index.</li>
+<li><strong>Vector retrieval</strong> — vector database integration tuned with AWS Bedrock and
+LangChain, evaluated on retrieval precision rather than vibes.</li>
+</ul>
+<h2 id="results">Results</h2>
+<ul>
+<li>Retrieval precision up <strong>20%</strong> — driven mostly by the unglamorous parts: cleaning,
+chunking discipline, and embedding versioning.</li>
+<li>Delivery speed up <strong>40%</strong>, because data science stopped rebuilding data plumbing per
+experiment and started consuming a stable layer.</li>
+</ul>
+<h2 id="the-takeaway">The takeaway</h2>
+<p>“AI engineering” turned out to be mostly data engineering with new consumers. The teams
+that win at RAG are the ones that treat context data with warehouse discipline — lineage,
+contracts, and versioning — instead of treating the vector store as a magic box.</p>
+</div><p style="margin-top:3rem" data-astro-cid-yq2gsstb><a href="/projects/" class="btn" data-astro-cid-yq2gsstb>← All projects</a></p></article></main><footer class="site"><div class="wrap"><div><span class="coord">30.4383° N, 84.2807° W — Tallahassee, FL</span><br>© 2026 Sai Rahul Kodipally</div><div class="scalebar" aria-hidden="true"><i></i><i></i><i></i><span style="margin-left:.5rem">EPSG:4326</span></div><div style="display:flex; gap:1.1rem"><a href="https://github.com/Sai-Rahul-KSN">GitHub</a><a href="https://www.linkedin.com/in/SaiRahulKSN">LinkedIn</a><a href="mailto:sk23dg@fsu.edu">Email</a><a href="/resume.pdf">Resume</a></div></div></footer></body></html>

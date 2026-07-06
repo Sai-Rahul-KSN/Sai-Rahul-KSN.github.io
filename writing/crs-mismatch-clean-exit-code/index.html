@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CRS mismatch: the failure mode that ships garbage with a clean exit code — Sai Rahul Kodipally</title><meta name="description" content="Two weeks of silently incomplete results, a coordinate system mismatch, and why GeoParquet 1.1 is the first format that can stop this at read time."><meta property="og:title" content="CRS mismatch: the failure mode that ships garbage with a clean exit code — Sai Rahul Kodipally"><meta property="og:description" content="Two weeks of silently incomplete results, a coordinate system mismatch, and why GeoParquet 1.1 is the first format that can stop this at read time."><meta property="og:type" content="website"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="canonical" href="https://sai-rahul-ksn.github.io/writing/crs-mismatch-clean-exit-code/"><link rel="stylesheet" href="/_astro/Base.DSvc2U7q.css"></head><body><header class="site"><div class="wrap"><a href="/" class="brand" aria-label="Sai Rahul Kodipally — home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2C7.9 2 4.5 5.4 4.5 9.5c0 5.3 6.2 11.6 6.9 12.3a.85.85 0 0 0 1.2 0c.7-.7 6.9-7 6.9-12.3C19.5 5.4 16.1 2 12 2Z" stroke="var(--accent)" stroke-width="1.6"></path><circle cx="12" cy="9.5" r="3" fill="var(--accent)"></circle></svg><span>Sai Rahul Kodipally</span></a><nav class="main" aria-label="Main"><a href="/projects/">Projects</a><a href="/writing/" aria-current="page">Writing</a><a href="/playground/" class="hide-sm">Playground</a><a href="/about/" class="hide-sm">About</a><a href="/contact/" class="btn">Contact</a></nav></div></header><main><article class="wrap" style="max-width: 52rem"><div class="page-head"><p class="coord">May 28, 2026 · geoparquet · crs · data-quality</p><h1 style="font-size: clamp(1.8rem, 4vw, 2.6rem)">CRS mismatch: the failure mode that ships garbage with a clean exit code</h1></div><div class="prose"><p>Two weeks of silently incomplete results before anyone noticed.</p>
+<p>The research dashboard pipeline I was running at FREAC was returning partial data because
+of a coordinate system mismatch between two of our sources. It only showed up past ~300K
+records — which is exactly where the validation we had didn’t run.</p>
+<p>The failure looks like this: two files, both labeled correct, joined on geometry. One is
+EPSG:4326, one is EPSG:3857. The join succeeds. The output looks fine. The exit code is
+zero. The data is garbage.</p>
+<p>That’s what makes CRS mismatch the worst class of spatial bug: it isn’t an error, it’s a
+<em>wrong answer</em>. Nothing in the stack has any reason to complain. Degrees and meters are
+both just doubles.</p>
+<h2 id="the-fix-locally">The fix, locally</h2>
+<p>Rebuilding the transformation layer with strict CRS checks at every join boundary — plus
+automated schema tests — dropped the error rate to zero and improved processing time
+about 35%, because we also stopped re-validating things twice out of paranoia.</p>
+<p>That incident permanently changed how I think about data lineage. CRS and schema
+invariants aren’t documentation. They’re reliability concerns, and they belong in the
+critical path of the pipeline, not in a README.</p>
+<p>(It’s also the incident that eventually became
+<a href="/projects/parqcheck/">parqcheck</a> — the check I wished had existed, as a CI command.)</p>
+<h2 id="the-fix-structurally">The fix, structurally</h2>
+<p>GeoParquet 1.1 is the first format that can stop this at read time. The CRS lives in the
+file metadata, so a compliant reader can flag the mismatch <em>before</em> the join runs — not
+after someone notices the downstream analysis doesn’t match reality.</p>
+<p>1.0 files remain readable in compliant readers; that part is straightforward. But the
+silent failure mode doesn’t disappear until libraries actually enforce the check, and
+that depends on ecosystem adoption, not just the spec update. The interesting open
+question is whether GeoPandas and GDAL will treat CRS mismatch as a hard error in
+1.1-compliant reads, or just a warning. A warning nobody reads is a README with extra
+steps.</p>
+<p>Until then: check it yourself, at every boundary, on every run. The mismatch you catch in
+CI costs a failed job. The one you don’t costs two weeks.</p>
+</div><hr style="border:none; border-top:1px dashed var(--line-strong); margin:3rem 0 1.6rem"><p style="color:var(--muted); font-size:0.95rem">I write about the failure modes of spatial data pipelines — <a href="/writing/">more field notes here</a>, or <a href="https://www.linkedin.com/in/SaiRahulKSN">follow along on LinkedIn</a>.</p><p><a href="/writing/" class="btn">← All writing</a></p></article></main><footer class="site"><div class="wrap"><div><span class="coord">30.4383° N, 84.2807° W — Tallahassee, FL</span><br>© 2026 Sai Rahul Kodipally</div><div class="scalebar" aria-hidden="true"><i></i><i></i><i></i><span style="margin-left:.5rem">EPSG:4326</span></div><div style="display:flex; gap:1.1rem"><a href="https://github.com/Sai-Rahul-KSN">GitHub</a><a href="https://www.linkedin.com/in/SaiRahulKSN">LinkedIn</a><a href="mailto:sk23dg@fsu.edu">Email</a><a href="/resume.pdf">Resume</a></div></div></footer></body></html>

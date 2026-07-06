@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The edge cases live in your data, not your test suite — Sai Rahul Kodipally</title><meta name="description" content="Two GeoPandas regression fixes, both invisible to clean test fixtures — and what that says about how spatial pipelines should be tested."><meta property="og:title" content="The edge cases live in your data, not your test suite — Sai Rahul Kodipally"><meta property="og:description" content="Two GeoPandas regression fixes, both invisible to clean test fixtures — and what that says about how spatial pipelines should be tested."><meta property="og:type" content="website"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="canonical" href="https://sai-rahul-ksn.github.io/writing/edge-cases-live-in-your-data/"><link rel="stylesheet" href="/_astro/Base.DSvc2U7q.css"></head><body><header class="site"><div class="wrap"><a href="/" class="brand" aria-label="Sai Rahul Kodipally — home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2C7.9 2 4.5 5.4 4.5 9.5c0 5.3 6.2 11.6 6.9 12.3a.85.85 0 0 0 1.2 0c.7-.7 6.9-7 6.9-12.3C19.5 5.4 16.1 2 12 2Z" stroke="var(--accent)" stroke-width="1.6"></path><circle cx="12" cy="9.5" r="3" fill="var(--accent)"></circle></svg><span>Sai Rahul Kodipally</span></a><nav class="main" aria-label="Main"><a href="/projects/">Projects</a><a href="/writing/" aria-current="page">Writing</a><a href="/playground/" class="hide-sm">Playground</a><a href="/about/" class="hide-sm">About</a><a href="/contact/" class="btn">Contact</a></nav></div></header><main><article class="wrap" style="max-width: 52rem"><div class="page-head"><p class="coord">June 18, 2026 · testing · geopandas · data-quality</p><h1 style="font-size: clamp(1.8rem, 4vw, 2.6rem)">The edge cases live in your data, not your test suite</h1></div><div class="prose"><p>The edge cases live in your data, not your test suite.</p>
+<p>GeoPandas 1.1.1 shipped two regression fixes recently, and both are the kind of bug that
+clean test data permanently hides. One: a GeoDataFrame constructor failure when <code>np.nan</code>
+is the only geometry value. Two: <code>overlay</code> with <code>identity</code> breaking when input datasets
+share a column name.</p>
+<p>Neither is exotic. Both show up constantly in real data from joined sources — and never
+in carefully constructed test fixtures, because nobody <em>constructs</em> a fixture where the
+only geometry is NaN. That situation isn’t designed. It’s inherited, from an outer join
+three steps upstream.</p>
+<h2 id="the-pattern">The pattern</h2>
+<p>What I keep noticing in spatial pipeline CI: tests pass on well-formed geometries, then
+the null geometry columns and duplicate field names from real data find the cracks. A
+patch release two versions after a major bump that still ships a constructor regression
+is a useful data point about where the actual edge cases live.</p>
+<p>Unit tests answer “does my logic work on data shaped the way I imagined it?” Real
+failures come from data shaped the way reality produced it. Those are different
+questions, and the second one can’t be answered by fixtures — only by checking the actual
+data, at the pipeline boundary, on every run.</p>
+<p>That’s the design thesis behind <a href="/projects/parqcheck/">parqcheck</a>: a data contract as a
+CI command. Row counts, nulls, schema drift, invalid geometries, missing CRS — checked
+where the data is, with a non-zero exit code when it drifts.</p>
+<h2 id="practical-version">Practical version</h2>
+<ul>
+<li>If you’re on GeoPandas 1.1.0 in production, 1.1.1 is worth picking up.</li>
+<li>If you’re upgrading from 0.14.x, test against <strong>production data samples</strong>, not
+synthetic ones. Sample the ugliest partition you have, not the demo file.</li>
+<li>Treat every library upgrade as a data-compatibility event, not just an API one.</li>
+</ul>
+<p>The test suite tells you your code didn’t change. Only the data can tell you it still
+works.</p>
+</div><hr style="border:none; border-top:1px dashed var(--line-strong); margin:3rem 0 1.6rem"><p style="color:var(--muted); font-size:0.95rem">I write about the failure modes of spatial data pipelines — <a href="/writing/">more field notes here</a>, or <a href="https://www.linkedin.com/in/SaiRahulKSN">follow along on LinkedIn</a>.</p><p><a href="/writing/" class="btn">← All writing</a></p></article></main><footer class="site"><div class="wrap"><div><span class="coord">30.4383° N, 84.2807° W — Tallahassee, FL</span><br>© 2026 Sai Rahul Kodipally</div><div class="scalebar" aria-hidden="true"><i></i><i></i><i></i><span style="margin-left:.5rem">EPSG:4326</span></div><div style="display:flex; gap:1.1rem"><a href="https://github.com/Sai-Rahul-KSN">GitHub</a><a href="https://www.linkedin.com/in/SaiRahulKSN">LinkedIn</a><a href="mailto:sk23dg@fsu.edu">Email</a><a href="/resume.pdf">Resume</a></div></div></footer></body></html>

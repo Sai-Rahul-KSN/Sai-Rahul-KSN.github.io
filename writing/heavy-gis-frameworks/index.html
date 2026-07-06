@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>80% of my spatial joins didn&#39;t need the heavy framework — Sai Rahul Kodipally</title><meta name="description" content="Six months of daily spatial work at FREAC: the same joins were faster and cleaner in plain PostGIS than in ArcGIS or full GeoPandas pipelines."><meta property="og:title" content="80% of my spatial joins didn't need the heavy framework — Sai Rahul Kodipally"><meta property="og:description" content="Six months of daily spatial work at FREAC: the same joins were faster and cleaner in plain PostGIS than in ArcGIS or full GeoPandas pipelines."><meta property="og:type" content="website"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="canonical" href="https://sai-rahul-ksn.github.io/writing/heavy-gis-frameworks/"><link rel="stylesheet" href="/_astro/Base.DSvc2U7q.css"></head><body><header class="site"><div class="wrap"><a href="/" class="brand" aria-label="Sai Rahul Kodipally — home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2C7.9 2 4.5 5.4 4.5 9.5c0 5.3 6.2 11.6 6.9 12.3a.85.85 0 0 0 1.2 0c.7-.7 6.9-7 6.9-12.3C19.5 5.4 16.1 2 12 2Z" stroke="var(--accent)" stroke-width="1.6"></path><circle cx="12" cy="9.5" r="3" fill="var(--accent)"></circle></svg><span>Sai Rahul Kodipally</span></a><nav class="main" aria-label="Main"><a href="/projects/">Projects</a><a href="/writing/" aria-current="page">Writing</a><a href="/playground/" class="hide-sm">Playground</a><a href="/about/" class="hide-sm">About</a><a href="/contact/" class="btn">Contact</a></nav></div></header><main><article class="wrap" style="max-width: 52rem"><div class="page-head"><p class="coord">June 11, 2026 · postgis · duckdb · tooling</p><h1 style="font-size: clamp(1.8rem, 4vw, 2.6rem)">80% of my spatial joins didn&#39;t need the heavy framework</h1></div><div class="prose"><p>80% of the spatial joins I ran at FREAC were faster in PostGIS than in GeoPandas or
+ArcGIS.</p>
+<p>Six months of daily spatial work. The same joins, the same aggregations, over and over.
+And the cost of the heavy tools shows up in debugging time, not just query time.</p>
+<h2 id="the-abstraction-layers-arent-free">The abstraction layers aren’t free</h2>
+<p>A problem PostGIS solves in twenty minutes can eat two days when something goes wrong
+inside ArcGIS or a full GeoPandas pipeline. You’re not paying for features — you’re
+paying for complexity you don’t need. Every layer between you and the join is a place
+where an error message gets vaguer, a type conversion gets implicit, and a performance
+cliff gets invisible.</p>
+<p>I’ve become convinced that defaulting to the heaviest tool is one of the most common
+unforced errors in geospatial work. The default should run the other way: start with the
+database (PostGIS, or DuckDB-spatial for file-based analytical work), and escalate to the
+framework only when the task actually demands it.</p>
+<h2 id="where-the-heavy-tools-do-belong">Where the heavy tools do belong</h2>
+<p>This isn’t a hot take against the tools themselves:</p>
+<ul>
+<li><strong>ArcGIS</strong> belongs when stakeholders need enterprise cartography or specific
+institutional integration. That’s real value.</li>
+<li><strong>GeoPandas</strong> belongs in notebooks, where you want the viz ecosystem and the
+interactive iteration loop.</li>
+</ul>
+<p>But the daily-grind joins-and-aggregations work doesn’t need either. It needs a spatial
+predicate, an index, and an engine that’s been optimizing joins for twenty years.</p>
+<h2 id="the-calibration">The calibration</h2>
+<p>The question I now ask before reaching for a tool: <em>is this a cartography problem, an
+exploration problem, or a join problem?</em> Only the first two justify a framework. The
+third is SQL, and pretending otherwise is how a twenty-minute task becomes a two-day one.</p>
+</div><hr style="border:none; border-top:1px dashed var(--line-strong); margin:3rem 0 1.6rem"><p style="color:var(--muted); font-size:0.95rem">I write about the failure modes of spatial data pipelines — <a href="/writing/">more field notes here</a>, or <a href="https://www.linkedin.com/in/SaiRahulKSN">follow along on LinkedIn</a>.</p><p><a href="/writing/" class="btn">← All writing</a></p></article></main><footer class="site"><div class="wrap"><div><span class="coord">30.4383° N, 84.2807° W — Tallahassee, FL</span><br>© 2026 Sai Rahul Kodipally</div><div class="scalebar" aria-hidden="true"><i></i><i></i><i></i><span style="margin-left:.5rem">EPSG:4326</span></div><div style="display:flex; gap:1.1rem"><a href="https://github.com/Sai-Rahul-KSN">GitHub</a><a href="https://www.linkedin.com/in/SaiRahulKSN">LinkedIn</a><a href="mailto:sk23dg@fsu.edu">Email</a><a href="/resume.pdf">Resume</a></div></div></footer></body></html>

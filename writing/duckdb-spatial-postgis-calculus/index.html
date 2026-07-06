@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DuckDB 1.4 changes the PostGIS calculus for analytical workloads — Sai Rahul Kodipally</title><meta name="description" content="Spatial predicate pushdown into Parquet means spatial filters now run at the storage layer. Where that matters — and where PostGIS still wins."><meta property="og:title" content="DuckDB 1.4 changes the PostGIS calculus for analytical workloads — Sai Rahul Kodipally"><meta property="og:description" content="Spatial predicate pushdown into Parquet means spatial filters now run at the storage layer. Where that matters — and where PostGIS still wins."><meta property="og:type" content="website"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="canonical" href="https://sai-rahul-ksn.github.io/writing/duckdb-spatial-postgis-calculus/"><link rel="stylesheet" href="/_astro/Base.DSvc2U7q.css"></head><body><header class="site"><div class="wrap"><a href="/" class="brand" aria-label="Sai Rahul Kodipally — home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2C7.9 2 4.5 5.4 4.5 9.5c0 5.3 6.2 11.6 6.9 12.3a.85.85 0 0 0 1.2 0c.7-.7 6.9-7 6.9-12.3C19.5 5.4 16.1 2 12 2Z" stroke="var(--accent)" stroke-width="1.6"></path><circle cx="12" cy="9.5" r="3" fill="var(--accent)"></circle></svg><span>Sai Rahul Kodipally</span></a><nav class="main" aria-label="Main"><a href="/projects/">Projects</a><a href="/writing/" aria-current="page">Writing</a><a href="/playground/" class="hide-sm">Playground</a><a href="/about/" class="hide-sm">About</a><a href="/contact/" class="btn">Contact</a></nav></div></header><main><article class="wrap" style="max-width: 52rem"><div class="page-head"><p class="coord">June 25, 2026 · duckdb · postgis · geoparquet</p><h1 style="font-size: clamp(1.8rem, 4vw, 2.6rem)">DuckDB 1.4 changes the PostGIS calculus for analytical workloads</h1></div><div class="prose"><p>DuckDB 1.4’s spatial join performance is the closest I’ve seen it get to making PostGIS
+optional for analytical workloads.</p>
+<p>The 1.4 release ships <code>ST_Intersects</code> pushdown into Parquet predicate filtering — spatial
+filters now run at the storage layer. DuckDB skips rows that fail the geometry test <em>in
+the Parquet file</em>, before they ever reach memory. Published benchmarks show 3–5x speedups
+on 100M+ row spatial joins.</p>
+<h2 id="why-pushdown-matters-more-than-raw-join-speed">Why pushdown matters more than raw join speed</h2>
+<p>The traditional flow for a spatial filter over a big file: read everything into memory,
+build or probe an index, discard the 95% of rows you never wanted. Pushdown inverts
+that — the row-group statistics in the Parquet file do the coarse filtering for free, and
+the engine only materializes candidates.</p>
+<p>For data that lives in GeoParquet on object storage, that’s not an optimization, it’s a
+different architecture. The expensive step (moving data) shrinks in proportion to your
+filter selectivity.</p>
+<h2 id="my-read-on-the-architecture-split">My read on the architecture split</h2>
+<p>Predicate pushdown into columnar storage and PostGIS’s GiST indexing are solving
+different problems:</p>
+<ul>
+<li><strong>Read-heavy analytical work over GeoParquet on S3</strong> — DuckDB 1.4 is now my first
+call. No server, no ETL into a database, filters run at the storage layer.</li>
+<li><strong>Write-heavy or transactional spatial work</strong> — still PostGIS, without hesitation.
+Mutable state, concurrent writers, and point lookups are exactly what GiST-indexed
+tables are for.</li>
+</ul>
+<p>The mistake would be reading the benchmarks as “DuckDB replaces PostGIS.” It replaces a
+specific <em>usage</em> of PostGIS — the one where an analytical query was forced through a
+transactional database because there was nowhere else to run it.</p>
+<p>Synthetic benchmarks and production workloads diverge, as always. The 100M-row numbers
+come from clean, well-partitioned files; real GeoParquet in the wild has skewed
+geometries and worse row-group locality. But even discounting for that, storage-layer
+spatial filtering is the direction the whole stack is moving — it’s the same bet
+<a href="/projects/geolake/">geolake</a> makes: get spatial data into columnar formats, and the
+engines will keep making that decision look better every release.</p>
+</div><hr style="border:none; border-top:1px dashed var(--line-strong); margin:3rem 0 1.6rem"><p style="color:var(--muted); font-size:0.95rem">I write about the failure modes of spatial data pipelines — <a href="/writing/">more field notes here</a>, or <a href="https://www.linkedin.com/in/SaiRahulKSN">follow along on LinkedIn</a>.</p><p><a href="/writing/" class="btn">← All writing</a></p></article></main><footer class="site"><div class="wrap"><div><span class="coord">30.4383° N, 84.2807° W — Tallahassee, FL</span><br>© 2026 Sai Rahul Kodipally</div><div class="scalebar" aria-hidden="true"><i></i><i></i><i></i><span style="margin-left:.5rem">EPSG:4326</span></div><div style="display:flex; gap:1.1rem"><a href="https://github.com/Sai-Rahul-KSN">GitHub</a><a href="https://www.linkedin.com/in/SaiRahulKSN">LinkedIn</a><a href="mailto:sk23dg@fsu.edu">Email</a><a href="/resume.pdf">Resume</a></div></div></footer></body></html>

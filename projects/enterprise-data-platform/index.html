@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Enterprise Data Platform &amp; Pipeline Architecture — Sai Rahul Kodipally</title><meta name="description" content="Bronze/Silver/Gold lakehouse with streaming ingestion, dbt models, and observability on 10M+ records."><meta property="og:title" content="Enterprise Data Platform &amp; Pipeline Architecture — Sai Rahul Kodipally"><meta property="og:description" content="Bronze/Silver/Gold lakehouse with streaming ingestion, dbt models, and observability on 10M+ records."><meta property="og:type" content="website"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="canonical" href="https://sai-rahul-ksn.github.io/projects/enterprise-data-platform/"><link rel="stylesheet" href="/_astro/Base.DSvc2U7q.css"><style>.stack-row[data-astro-cid-yq2gsstb]{max-width:var(--max-w-prose);flex-wrap:wrap;align-items:center;gap:.4rem;margin-top:.6rem;display:flex}
+</style></head><body><header class="site"><div class="wrap"><a href="/" class="brand" aria-label="Sai Rahul Kodipally — home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2C7.9 2 4.5 5.4 4.5 9.5c0 5.3 6.2 11.6 6.9 12.3a.85.85 0 0 0 1.2 0c.7-.7 6.9-7 6.9-12.3C19.5 5.4 16.1 2 12 2Z" stroke="var(--accent)" stroke-width="1.6"></path><circle cx="12" cy="9.5" r="3" fill="var(--accent)"></circle></svg><span>Sai Rahul Kodipally</span></a><nav class="main" aria-label="Main"><a href="/projects/" aria-current="page">Projects</a><a href="/writing/">Writing</a><a href="/playground/" class="hide-sm">Playground</a><a href="/about/" class="hide-sm">About</a><a href="/contact/" class="btn">Contact</a></nav></div></header><main><article class="wrap" data-astro-cid-yq2gsstb><div class="page-head" data-astro-cid-yq2gsstb><p class="kicker" data-astro-cid-yq2gsstb>Professional work</p><h1 data-astro-cid-yq2gsstb>Enterprise Data Platform &amp; Pipeline Architecture</h1><p class="lede" data-astro-cid-yq2gsstb>Bronze/Silver/Gold lakehouse with streaming ingestion, dbt models, and observability on 10M+ records.</p><div class="stack-row" data-astro-cid-yq2gsstb><span class="tag" data-astro-cid-yq2gsstb>Python</span><span class="tag" data-astro-cid-yq2gsstb>Spark</span><span class="tag" data-astro-cid-yq2gsstb>Snowflake</span><span class="tag" data-astro-cid-yq2gsstb>Airflow</span><span class="tag" data-astro-cid-yq2gsstb>AWS</span><span class="tag" data-astro-cid-yq2gsstb>dbt</span></div></div><div class="metrics" style="max-width: var(--max-w-prose)" data-astro-cid-yq2gsstb><div data-astro-cid-yq2gsstb><span class="value" data-astro-cid-yq2gsstb>+85%</span><span class="label" data-astro-cid-yq2gsstb>ingestion throughput</span></div><div data-astro-cid-yq2gsstb><span class="value" data-astro-cid-yq2gsstb>−50%</span><span class="label" data-astro-cid-yq2gsstb>pipeline latency</span></div><div data-astro-cid-yq2gsstb><span class="value" data-astro-cid-yq2gsstb>$500K</span><span class="label" data-astro-cid-yq2gsstb>saved annually</span></div></div><div class="prose" data-astro-cid-yq2gsstb><h2 id="the-problem">The problem</h2>
+<p>A reporting and analytics platform fed by 10M+ records across structured and unstructured
+sources, with ingestion jobs that were slow, fragile, and expensive to re-run. Failures
+surfaced downstream — in reports — instead of at the pipeline boundary where they
+happened.</p>
+<h2 id="the-architecture">The architecture</h2>
+<p>A multi-layer (Bronze/Silver/Gold) lakehouse on Snowflake and AWS:</p>
+<ul>
+<li><strong>Bronze</strong> — raw landing with CDC and incremental loading, so a failed run never means
+a full reload. Airflow orchestrates batch and streaming ingestion side by side.</li>
+<li><strong>Silver</strong> — conformed, validated entities. dbt models own the transformations, tested
+and versioned like code.</li>
+<li><strong>Gold</strong> — consumption-ready marts, standardized so every dashboard reads the same
+definitions.</li>
+</ul>
+<p>Around the layers: observability, alerting, and automated recovery tied to explicit
+SLAs/SLOs, deployed through CI/CD.</p>
+<h2 id="results">Results</h2>
+<ul>
+<li>Ingestion throughput up <strong>85%</strong> through CDC + incremental loading instead of full
+reloads — the change that drove the <strong>$500K annual</strong> cost reduction.</li>
+<li>Query latency down <strong>50%</strong> via warehouse tuning and query optimization; reporting speed
+up 45%.</li>
+<li>Pipeline reliability up <strong>45%</strong>, failures down 40%, because recovery became automated
+policy instead of a person paged at night.</li>
+<li>Data governance built in, not bolted on: lineage, metadata, and RBAC with encryption,
+raising compliance 45%.</li>
+</ul>
+<h2 id="what-carried-over">What carried over</h2>
+<p>Every lesson in this build shows up in my open-source work: validation at the boundary
+(<a href="/projects/parqcheck/">parqcheck</a>), columnar formats as the integration point
+(<a href="/projects/geolake/">geolake</a>), and the conviction that reliability is an architecture
+property, not a monitoring feature.</p>
+</div><p style="margin-top:3rem" data-astro-cid-yq2gsstb><a href="/projects/" class="btn" data-astro-cid-yq2gsstb>← All projects</a></p></article></main><footer class="site"><div class="wrap"><div><span class="coord">30.4383° N, 84.2807° W — Tallahassee, FL</span><br>© 2026 Sai Rahul Kodipally</div><div class="scalebar" aria-hidden="true"><i></i><i></i><i></i><span style="margin-left:.5rem">EPSG:4326</span></div><div style="display:flex; gap:1.1rem"><a href="https://github.com/Sai-Rahul-KSN">GitHub</a><a href="https://www.linkedin.com/in/SaiRahulKSN">LinkedIn</a><a href="mailto:sk23dg@fsu.edu">Email</a><a href="/resume.pdf">Resume</a></div></div></footer></body></html>
