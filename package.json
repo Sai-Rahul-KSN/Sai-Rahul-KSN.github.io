@@ -9,7 +9,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "deploy": "astro build && touch dist/.nojekyll && cd dist && git init -q -b gh-pages && git add -A && git commit -q -m deploy && git push -f https://github.com/Sai-Rahul-KSN/Sai-Rahul-KSN.github.io.git gh-pages && cd .. && rm -rf dist/.git"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.8",
