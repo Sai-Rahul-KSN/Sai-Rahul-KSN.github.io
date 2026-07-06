@@ -1,0 +1,37 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('writing');
+  return posts.map((p) => ({ params: { slug: p.id }, props: { post: p } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+
+const fmt = (d: Date) =>
+  d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+---
+
+<Base title={`${post.data.title} — Sai Rahul Kodipally`} description={post.data.description}>
+  <article class="wrap" style="max-width: 52rem">
+    <div class="page-head">
+      <p class="coord">
+        {fmt(post.data.date)} · {post.data.tags.join(' · ')}
+      </p>
+      <h1 style="font-size: clamp(1.8rem, 4vw, 2.6rem)">{post.data.title}</h1>
+    </div>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <hr style="border:none; border-top:1px dashed var(--line-strong); margin:3rem 0 1.6rem" />
+    <p style="color:var(--muted); font-size:0.95rem">
+      I write about the failure modes of spatial data pipelines — <a href="/writing/">more field notes here</a>,
+      or <a href="https://www.linkedin.com/in/SaiRahulKSN">follow along on LinkedIn</a>.
+    </p>
+    <p><a href="/writing/" class="btn">← All writing</a></p>
+  </article>
+</Base>

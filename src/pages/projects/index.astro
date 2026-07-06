@@ -1,0 +1,41 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+const projects = (await getCollection('projects')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+---
+
+<Base
+  title="Projects — Sai Rahul Kodipally"
+  description="Open-source tools and production data platforms: geolake, parqcheck, lakehouse architecture, and RAG data layers."
+>
+  <div class="wrap page-head">
+    <p class="kicker">Layers</p>
+    <h1>Projects</h1>
+    <p class="lede">
+      Two open-source tools built on a single conviction — spatial data belongs in the
+      lakehouse — and the production platform work that conviction came from.
+    </p>
+  </div>
+
+  <div class="wrap grid-2">
+    {
+      projects.map((p, i) => (
+        <a href={`/projects/${p.id}/`} class="layer-card">
+          <span class="layer-id">
+            L-0{i + 1} · {p.data.kind === 'oss' ? 'OPEN SOURCE' : 'PROFESSIONAL'}
+          </span>
+          <h3>{p.data.title}</h3>
+          <p>{p.data.tagline}</p>
+          <span class="stack">
+            {p.data.stack.map((s) => (
+              <span>{s}</span>
+            ))}
+          </span>
+        </a>
+      ))
+    }
+  </div>
+</Base>

@@ -1,0 +1,82 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/600.css';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const {
+  title,
+  description = 'Sai Rahul Kodipally — data engineer working at the intersection of data engineering and geospatial. Python, PostGIS, DuckDB, Snowflake, Spark.',
+} = Astro.props;
+
+const path = Astro.url.pathname;
+const current = (p: string) =>
+  path === p || (p !== '/' && path.startsWith(p)) ? 'page' : undefined;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={new URL(path, Astro.site)} />
+  </head>
+  <body>
+    <header class="site">
+      <div class="wrap">
+        <a href="/" class="brand" aria-label="Sai Rahul Kodipally — home">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M12 2C7.9 2 4.5 5.4 4.5 9.5c0 5.3 6.2 11.6 6.9 12.3a.85.85 0 0 0 1.2 0c.7-.7 6.9-7 6.9-12.3C19.5 5.4 16.1 2 12 2Z"
+              stroke="var(--accent)"
+              stroke-width="1.6"
+            />
+            <circle cx="12" cy="9.5" r="3" fill="var(--accent)" />
+          </svg>
+          <span>Sai Rahul Kodipally</span>
+        </a>
+        <nav class="main" aria-label="Main">
+          <a href="/projects/" aria-current={current('/projects')}>Projects</a>
+          <a href="/writing/" aria-current={current('/writing')}>Writing</a>
+          <a href="/playground/" aria-current={current('/playground')} class="hide-sm">Playground</a>
+          <a href="/about/" aria-current={current('/about')} class="hide-sm">About</a>
+          <a href="/contact/" class="btn">Contact</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site">
+      <div class="wrap">
+        <div>
+          <span class="coord">30.4383° N, 84.2807° W — Tallahassee, FL</span><br />
+          © {new Date().getFullYear()} Sai Rahul Kodipally
+        </div>
+        <div class="scalebar" aria-hidden="true">
+          <i></i><i></i><i></i>
+          <span style="margin-left:.5rem">EPSG:4326</span>
+        </div>
+        <div style="display:flex; gap:1.1rem">
+          <a href="https://github.com/Sai-Rahul-KSN">GitHub</a>
+          <a href="https://www.linkedin.com/in/SaiRahulKSN">LinkedIn</a>
+          <a href="mailto:sk23dg@fsu.edu">Email</a>
+          <a href="/resume.pdf">Resume</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

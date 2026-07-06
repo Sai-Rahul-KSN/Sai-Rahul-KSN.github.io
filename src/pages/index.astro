@@ -1,0 +1,184 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+const projects = (await getCollection('projects')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+const posts = (await getCollection('writing'))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+
+const fmt = (d: Date) =>
+  d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
+---
+
+<Base title="Sai Rahul Kodipally — Data Engineering × Geospatial">
+  <section class="hero wrap">
+    <div class="hero-text">
+      <p class="kicker">Data Engineering × Geospatial</p>
+      <h1>Spatial data is just another table.<br />I build the pipelines that prove it.</h1>
+      <p class="lede">
+        I'm Sai Rahul — a data engineer who treats coordinate systems, lineage, and
+        data contracts as reliability concerns, not documentation. Python, PostGIS,
+        DuckDB, Snowflake, Spark. Currently at FSU's Florida Resources and Environmental
+        Analysis Center; open to full-time data engineering roles.
+      </p>
+      <div class="cta-row">
+        <a href="/projects/" class="btn primary">View projects</a>
+        <a href="/playground/" class="btn">Run spatial SQL in your browser →</a>
+      </div>
+    </div>
+
+    <!-- decorative map panel: graticule + journey arc Hyderabad → Tallahassee -->
+    <svg
+      class="hero-map"
+      viewBox="0 0 420 300"
+      fill="none"
+      aria-hidden="true"
+      role="presentation"
+    >
+      <defs>
+        <pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse">
+          <path d="M42 0H0V42" stroke="var(--line-strong)" stroke-width="0.6" />
+        </pattern>
+      </defs>
+      <rect width="420" height="300" rx="10" fill="var(--bg-panel)" />
+      <rect width="420" height="300" rx="10" fill="url(#grid)" />
+      <rect width="420" height="300" rx="10" stroke="var(--line-strong)" />
+      <!-- contour lines -->
+      <path d="M0 218 C70 200 120 236 190 222 S330 190 420 210" stroke="var(--line-strong)" stroke-width="1" />
+      <path d="M0 244 C80 228 150 262 230 248 S350 224 420 240" stroke="var(--line)" stroke-width="1" />
+      <path d="M0 196 C60 184 130 208 200 198 S340 170 420 184" stroke="var(--line)" stroke-width="1" />
+      <!-- journey arc -->
+      <path
+        d="M348 96 C 290 20, 140 24, 84 132"
+        stroke="var(--accent)"
+        stroke-width="1.6"
+        stroke-dasharray="5 5"
+      />
+      <!-- origin pin: Hyderabad -->
+      <circle cx="348" cy="96" r="4" fill="var(--amber)" />
+      <circle cx="348" cy="96" r="8" stroke="var(--amber)" opacity="0.4" />
+      <text x="300" y="120" fill="var(--faint)" font-family="var(--font-mono)" font-size="9">
+        17.3850° N, 78.4867° E
+      </text>
+      <text x="322" y="132" fill="var(--muted)" font-family="var(--font-mono)" font-size="9">Hyderabad</text>
+      <!-- destination pin: Tallahassee -->
+      <circle cx="84" cy="132" r="4" fill="var(--accent)" />
+      <circle cx="84" cy="132" r="8" stroke="var(--accent)" opacity="0.4" />
+      <circle cx="84" cy="132" r="13" stroke="var(--accent)" opacity="0.15" />
+      <text x="36" y="156" fill="var(--faint)" font-family="var(--font-mono)" font-size="9">
+        30.4383° N, 84.2807° W
+      </text>
+      <text x="52" y="168" fill="var(--muted)" font-family="var(--font-mono)" font-size="9">Tallahassee</text>
+      <!-- compass -->
+      <g transform="translate(388, 32)">
+        <circle r="12" stroke="var(--line-strong)" />
+        <path d="M0 -8 L3 4 L0 1 L-3 4 Z" fill="var(--accent)" />
+        <text y="-16" text-anchor="middle" fill="var(--faint)" font-family="var(--font-mono)" font-size="8">N</text>
+      </g>
+    </svg>
+  </section>
+
+  <section class="wrap">
+    <div class="metrics">
+      <div><span class="value">10M+</span><span class="label">records in production pipelines</span></div>
+      <div><span class="value">$500K</span><span class="label">annual savings from one redesign</span></div>
+      <div><span class="value">12x</span><span class="label">best speedup found by profiling</span></div>
+      <div><span class="value">2</span><span class="label">open-source tools on DuckDB</span></div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <p class="kicker">Layers</p>
+    <h2 style="margin-top:0.3em">Projects</h2>
+    <div class="grid-2">
+      {
+        projects.map((p, i) => (
+          <a href={`/projects/${p.id}/`} class="layer-card">
+            <span class="layer-id">
+              L-0{i + 1} · {p.data.kind === 'oss' ? 'OPEN SOURCE' : 'PROFESSIONAL'}
+            </span>
+            <h3>{p.data.title}</h3>
+            <p>{p.data.tagline}</p>
+            <span class="stack">
+              {p.data.stack.map((s) => (
+                <span>{s}</span>
+              ))}
+            </span>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="wrap">
+    <p class="kicker">Field notes</p>
+    <h2 style="margin-top:0.3em">Recent writing</h2>
+    {
+      posts.map((post) => (
+        <a href={`/writing/${post.id}/`} class="post-row">
+          <span class="coord">{fmt(post.data.date)}</span>
+          <h3>{post.data.title}</h3>
+          <p>{post.data.description}</p>
+        </a>
+      ))
+    }
+    <p style="margin-top:1.4rem">
+      <a href="/writing/" class="btn">All writing →</a>
+    </p>
+  </section>
+
+  <section class="wrap">
+    <div class="panel" style="text-align:center; padding:2.6rem 1.6rem">
+      <p class="kicker">Currently</p>
+      <h2 style="margin-top:0.3em">Open to full-time data engineering roles</h2>
+      <p style="color:var(--muted); max-width:34rem; margin:0 auto 1.4rem">
+        Especially where data engineering meets geospatial — lakehouse platforms,
+        spatial ETL, cloud-native geo. MS in IT at Florida State (4.0), graduating
+        December 2025. US work authorized.
+      </p>
+      <a href="/contact/" class="btn primary">Get in touch</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 3rem;
+    align-items: center;
+    padding-top: 5rem;
+    padding-bottom: 3rem;
+  }
+
+  .hero .lede {
+    color: var(--muted);
+    font-size: 1.12rem;
+    max-width: 34rem;
+  }
+
+  .cta-row {
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+    margin-top: 1.6rem;
+  }
+
+  .hero-map {
+    width: 100%;
+    height: auto;
+  }
+
+  @media (max-width: 860px) {
+    .hero {
+      grid-template-columns: 1fr;
+      padding-top: 3rem;
+    }
+    .hero-map {
+      max-width: 460px;
+    }
+  }
+</style>

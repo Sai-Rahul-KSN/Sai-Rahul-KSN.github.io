@@ -1,0 +1,104 @@
+---
+import Base from '../layouts/Base.astro';
+
+const skills = [
+  {
+    group: 'Data Engineering & Pipelines',
+    items: ['ETL/ELT', 'Streaming', 'CDC & incremental loading', 'Bronze/Silver/Gold', 'Data modeling', 'Airflow', 'dbt'],
+  },
+  {
+    group: 'Geospatial',
+    items: ['PostGIS', 'DuckDB spatial', 'GeoParquet', 'GeoPandas', 'ArcGIS Pro', 'Cloud-native geo (COG, STAC, FGB)'],
+  },
+  {
+    group: 'Languages & Engines',
+    items: ['Python', 'SQL', 'Java', 'Apache Spark', 'Kafka', 'PySpark', 'Docker'],
+  },
+  {
+    group: 'Cloud & Warehouse',
+    items: ['Snowflake', 'AWS (S3, Lambda, EC2, ECS)', 'Databricks', 'Redshift', 'BigQuery'],
+  },
+  {
+    group: 'AI & Governance',
+    items: ['RAG data layers', 'Vector DBs', 'AWS Bedrock', 'LangChain', 'Lineage & metadata', 'RBAC', 'CI/CD'],
+  },
+];
+---
+
+<Base
+  title="About — Sai Rahul Kodipally"
+  description="Data engineer at the intersection of data engineering and geospatial. From Hyderabad to Tallahassee, ECE to lakehouse architecture."
+>
+  <div class="wrap page-head">
+    <p class="kicker">Origin → Destination</p>
+    <h1>About</h1>
+  </div>
+
+  <div class="wrap" style="max-width: 52rem; margin-left:auto; margin-right:auto">
+    <div class="prose">
+      <p>
+        I'm a data engineer with 6+ years building pipelines, and one strong opinion
+        that organizes most of my work: <strong>spatial data is just another table</strong> —
+        or at least it should be, and the fact that it usually isn't is a solvable
+        engineering problem.
+      </p>
+      <p>
+        The route here: electronics and communication engineering at Osmania University
+        in Hyderabad, then three years as a data analyst at ITS Osmania building the
+        unglamorous parts — Airflow orchestration, CDC into Snowflake, governance and
+        RBAC — where I learned that an 85% ingestion improvement is worth $500K a year
+        and a silent data bug is worth much more than that, in the wrong direction.
+      </p>
+      <p>
+        In 2024 I moved to Tallahassee for a Master's in Information Technology at
+        Florida State (4.0 GPA, graduating December 2025). At FSU's Florida Resources
+        and Environmental Analysis Center (FREAC) I work as a GIS application developer
+        on spatial pipelines for environmental research — which is where data
+        engineering and GIS collided for me, and where most of my <a href="/writing/">war stories</a> come
+        from. Alongside that, at SIE CoLab, I
+        build Bronze/Silver/Gold data models and dbt transformations, and mentor junior
+        engineers on testing and code quality.
+      </p>
+      <p>
+        The collision turned out to be the interesting part. GIS has decades of domain
+        depth but often ships without engineering discipline: no CI, no data contracts,
+        no lineage. Data engineering has the discipline but treats geometry as an
+        opaque blob. My open-source work — <a href="/projects/geolake/">geolake</a> and <a href="/projects/parqcheck/">parqcheck</a> —
+        lives exactly in that gap, and it's the gap I want to keep working in.
+      </p>
+    </div>
+
+    <h2>Skills</h2>
+    {
+      skills.map((s) => (
+        <div style="margin-bottom:1.1rem">
+          <p class="coord" style="margin-bottom:0.4rem">{s.group}</p>
+          <div style="display:flex; flex-wrap:wrap; gap:0.4rem">
+            {s.items.map((i) => (
+              <span class="tag">{i}</span>
+            ))}
+          </div>
+        </div>
+      ))
+    }
+
+    <h2>Education</h2>
+    <div class="panel" style="margin-bottom:1rem">
+      <p class="coord">Jan 2024 – Dec 2025 · Tallahassee, FL</p>
+      <strong>Florida State University</strong>
+      <p style="color:var(--muted); margin:0">MS, Information Technology — GPA 4.0/4.0</p>
+    </div>
+    <div class="panel">
+      <p class="coord">Jun 2018 – May 2022 · Hyderabad, India</p>
+      <strong>University College of Engineering, Osmania University</strong>
+      <p style="color:var(--muted); margin:0">
+        BE, Electronics & Communication Engineering — GPA 3.85/4.0
+      </p>
+    </div>
+
+    <div style="margin-top:2.4rem; display:flex; gap:0.8rem; flex-wrap:wrap">
+      <a href="/resume.pdf" class="btn primary">Download resume (PDF)</a>
+      <a href="/contact/" class="btn">Get in touch</a>
+    </div>
+  </div>
+</Base>

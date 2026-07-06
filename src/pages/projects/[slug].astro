@@ -1,0 +1,66 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((p) => ({ params: { slug: p.id }, props: { project: p } }));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+---
+
+<Base title={`${project.data.title} — Sai Rahul Kodipally`} description={project.data.tagline}>
+  <article class="wrap">
+    <div class="page-head">
+      <p class="kicker">
+        {project.data.kind === 'oss' ? 'Open source' : 'Professional work'}
+      </p>
+      <h1>{project.data.title}</h1>
+      <p class="lede">{project.data.tagline}</p>
+      <div class="stack-row">
+        {project.data.stack.map((s) => <span class="tag">{s}</span>)}
+        {
+          project.data.github && (
+            <a href={project.data.github} class="btn" style="margin-left:auto">
+              View on GitHub →
+            </a>
+          )
+        }
+      </div>
+    </div>
+
+    {
+      project.data.metrics.length > 0 && (
+        <div class="metrics" style="max-width: var(--max-w-prose)">
+          {project.data.metrics.map((m) => (
+            <div>
+              <span class="value">{m.value}</span>
+              <span class="label">{m.label}</span>
+            </div>
+          ))}
+        </div>
+      )
+    }
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <p style="margin-top:3rem">
+      <a href="/projects/" class="btn">← All projects</a>
+    </p>
+  </article>
+</Base>
+
+<style>
+  .stack-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.6rem;
+    max-width: var(--max-w-prose);
+  }
+</style>
